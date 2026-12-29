@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ValyrianBoost — Multi-Stream Download Accelerator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 6L12 19L19 6" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>ValyrianBoost</h1>
+          <p class="subtitle">Multi-Stream Download Accelerator &amp; Link Stabilizer</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="connPill" class="status-pill online">
+          <span class="dot"></span>
+          <span id="connText">Engine Connected</span>
+        </div>
+        <button id="openFolderBtn" class="btn btn-ghost" type="button">Open Downloads Folder</button>
+        <a class="btn btn-coffee" href="https://www.buymeacoffee.com/valyriancipher" target="_blank" rel="noopener">☕ Buy Me a Coffee</a>
+      </div>
+    </header>
+
+    <section class="hero-grid">
+      <div class="card kpi-card accent-emerald">
+        <span class="kpi-label">Stabilized Speed</span>
+        <div class="kpi-value mono"><span id="kpiSmooth">0.0</span> <small>Mbps</small></div>
+        <span class="kpi-sub mono">Raw: <span id="kpiRaw">0.0</span> Mbps</span>
+      </div>
+
+      <div class="card kpi-card accent-cyan">
+        <span class="kpi-label">Stability Score</span>
+        <div class="kpi-value mono"><span id="kpiScore">100</span> <small>/ 100</small></div>
+        <span class="kpi-sub mono" id="kpiProbeMeta">Latency — · Jitter —</span>
+      </div>
+
+      <div class="card kpi-card accent-violet">
+        <span class="kpi-label">RAM Write Buffer</span>
+        <div class="kpi-value mono"><span id="kpiBuffer">0.00</span> <small>MB</small></div>
+        <span class="kpi-sub mono"><span id="kpiStreams">0</span> active streams</span>
+      </div>
+
+      <div class="card kpi-card accent-amber">
+        <span class="kpi-label">Baseline Comparison</span>
+        <div class="kpi-value mono"><span id="kpiGain">—</span></div>
+        <span class="kpi-sub">
+          <span id="kpiBaselineText">Original: Not set</span>
+          <button id="setBaselineBtn" class="link-btn" type="button">Set</button>
+        </span>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2>Live Throughput &amp; Stabilizer Curve</h2>
+            <p class="muted">Raw bursts vs. smoothed sustained throughput &amp; your baseline speed</p>
+          </div>
+          <div class="legend">
+            <span class="leg-item"><i class="sw sw-raw"></i>Raw</span>
+            <span class="leg-item"><i class="sw sw-smooth"></i>Stabilized</span>
+            <span class="leg-item"><i class="sw sw-base"></i>Baseline</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="speedChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card control-card">
+        <div class="card-head">
+          <h2>Stabilizer Mode</h2>
+          <span class="muted small">Tune speed vs. latency</span>
+        </div>
+
+        <div class="mode-grid" role="group" aria-label="Stabilizer Mode">
+          <button class="mode-btn" data-mode="realtime" type="button">
+            <strong>Real-Time</strong>
+            <span>2 streams · 256 KB buf</span>
+            <small>Best for calls &amp; gaming</small>
+          </button>
+          <button class="mode-btn active" data-mode="balanced" type="button">
+            <strong>Balanced</strong>
+            <span>6 streams · 2 MB buf</span>
+            <small>Smooth &amp; fast browsing</small>
+          </button>
+          <button class="mode-btn" data-mode="turbo" type="button">
+            <strong>Max Burst</strong>
+            <span>12 streams · 8 MB buf</span>
+            <small>Full download saturation</small>
+          </button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="connSlider">Parallel Streams (Range Connections)</label>
+            <span class="mono badge" id="connSliderVal">6 streams</span>
+          </div>
+          <input id="connSlider" type="range" min="1" max="16" step="1" value="6" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="bufSlider">RAM Write Buffer (Smoother Flush)</label>
+            <span class="mono badge" id="bufSliderVal">2.0 MB</span>
+          </div>
+          <input id="bufSlider" type="range" min="256" max="16384" step="256" value="2048" />
+        </div>
+
+        <div class="probe-row">
+          <div>
+            <strong class="small">Live Link Health Probe</strong>
+            <div class="muted xs mono" id="probeDetail">Loss 0.0% · 0/0 probes</div>
+          </div>
+          <label class="switch" title="Toggle live latency probe">
+            <input id="probeToggle" type="checkbox" checked />
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card downloader-card">
+      <div class="card-head">
+        <div>
+          <h2>Accelerated File Download</h2>
+          <p class="muted">Splits any direct HTTP/HTTPS file into parallel Range streams with RAM buffering &amp; auto-resume retries</p>
+        </div>
+        <button id="selfTestBtn" class="btn btn-secondary" type="button">Run 1× vs N× Benchmark</button>
+      </div>
+
+      <form id="downloadForm" class="dl-form">
+        <input id="urlInput" type="url" placeholder="Paste direct download URL (https://example.com/file.zip)" required />
+        <input id="nameInput" type="text" placeholder="Optional filename" class="name-input" />
+        <button id="startDlBtn" class="btn btn-primary" type="submit">Accelerate Download</button>
+      </form>
+
+      <div id="formError" class="inline-error" hidden></div>
+
+      <div id="benchBox" class="bench-box" hidden>
+        <div class="bench-head">
+          <strong>Local Loopback Multi-Stream Benchmark</strong>
+          <span id="benchBadge" class="badge mono">Running</span>
+        </div>
+        <div class="bench-bars">
+          <div class="bench-row">
+            <span class="bench-label">1 Stream (normal)</span>
+            <div class="bench-track"><div id="benchBar1" class="bench-fill single"></div></div>
+            <span id="benchVal1" class="mono bench-num">0.0 Mbps</span>
+          </div>
+          <div class="bench-row">
+            <span class="bench-label" id="benchLabelN">8 Streams (ValyrianBoost)</span>
+            <div class="bench-track"><div id="benchBarN" class="bench-fill multi"></div></div>
+            <span id="benchValN" class="mono bench-num">0.0 Mbps</span>
+          </div>
+        </div>
+        <p id="benchNote" class="muted xs"></p>
+      </div>
+
+      <div id="jobsList" class="jobs-list">
+        <div class="empty-state">
+          <p>No downloads yet.</p>
+          <span class="muted xs">Paste a direct file URL above, or click <strong>Run 1× vs N× Benchmark</strong> to see parallel chunk acceleration in action offline.</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="card info-card">
+      <summary>How ValyrianBoost increases download speed (and what it can't change)</summary>
+      <div class="info-body">
+        <p><strong>Where it makes downloads genuinely faster:</strong> Many websites limit each single browser connection or slow down on high-latency/lossy networks. ValyrianBoost unlocks parallel HTTP <code>Range</code> streams (1–16 connections), keeps chunks in a smooth RAM write buffer before flushing to disk, and auto-resumes dropped segments from the exact byte instead of restarting.</p>
+        <p><strong>Physical limit to know:</strong> No laptop app can push total speed above your ISP/mobile carrier's real maximum bandwidth. Buffering smooths uneven speeds and prevents disk stalls—it doesn't invent extra ISP bandwidth. Whenever a server caps single-stream speed below your ISP ceiling, ValyrianBoost helps close that gap.</p>
+        <p class="mono xs muted">Downloads saved to: <span id="downloadsDirText">—</span></p>
+      </div>
+    </details>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

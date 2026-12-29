@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ValyrianBoost — Multi-Stream Download Accelerator for Windows</title>
+  <meta name="description" content="Free, zero-dependency Windows multi-stream HTTP Range download accelerator with RAM write buffering, live throughput telemetry, and strict localhost security." />
+  <style>
+    :root {
+      --bg: #070b10;
+      --surface: #0f1621;
+      --surface-2: #151e2c;
+      --border: #1e2d40;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.34);
+      --amber: #fbbf24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.13), transparent 52%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 28px 20px 88px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+    .logo-v { width: 42px; height: 42px; border-radius: 11px; background: #0a121b; border: 1px solid rgba(16,185,129,0.45); display: grid; place-items: center; box-shadow: 0 0 22px var(--emerald-glow); }
+    .brand-name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-tag { font-size: 0.78rem; color: var(--emerald); font-weight: 600; }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; border: 1px solid var(--border); transition: transform 0.15s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--emerald); color: #04150e; border-color: var(--emerald); box-shadow: 0 6px 24px var(--emerald-glow); }
+    .btn-secondary { background: var(--surface); color: var(--text); }
+    .btn-coffee { background: #1b1710; color: var(--amber); border-color: rgba(251,191,36,0.35); }
+    .hero { text-align: center; padding: 52px 0 34px; }
+    .pill { display: inline-flex; padding: 6px 14px; border-radius: 999px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: var(--emerald); font-size: 0.82rem; font-weight: 700; margin-bottom: 16px; }
+    h1 { font-size: clamp(2.1rem, 5vw, 3.25rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 16px; }
+    .hero p { max-width: 650px; margin: 0 auto 26px; color: var(--muted); font-size: 1.05rem; }
+    .hero-cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .sim-card { margin: 34px auto 44px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .sim-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .sim-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .bar-row { display: grid; grid-template-columns: 195px 1fr 96px; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 0.9rem; }
+    @media (max-width: 640px) { .bar-row { grid-template-columns: 1fr; gap: 6px; } }
+    .track { height: 12px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .fill.single { background: #64748b; }
+    .fill.multi { background: var(--emerald); box-shadow: 0 0 14px var(--emerald-glow); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .card h3 { font-size: 1rem; margin-bottom: 8px; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .note-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 36px; font-size: 0.92rem; color: var(--muted); }
+    .note-box strong { color: var(--text); }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; padding-top: 22px; border-top: 1px solid var(--border); }
+    footer a { color: var(--emerald); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="https://valyriancipher.github.io/">
+        <div class="logo-v">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M5 6L12 19L19 6" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ValyrianBoost</div>
+          <div class="brand-tag">Windows 10 / 11 • v1.0.0</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-secondary" href="https://github.com/valyriancipher" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-coffee" href="https://www.buymeacoffee.com/valyriancipher" target="_blank" rel="noopener">☕ Buy Me a Coffee</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="pill">Zero Dependencies • 1–16 Parallel Streams • Hardened Localhost</div>
+      <h1>Accelerate Throttled Downloads With Multi-Stream HTTP Range</h1>
+      <p>ValyrianBoost splits direct HTTP/HTTPS downloads into up to 16 parallel streams with smooth RAM write buffering, byte-exact auto-resume retries, and a live local throughput dashboard.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="./app/Start-ValyrianBoost.bat" download>Download Windows App</a>
+        <a class="btn btn-secondary" href="./README.md">Setup &amp; Docs</a>
+      </div>
+    </section>
+
+    <section class="sim-card">
+      <div class="sim-top">
+        <div>
+          <h2>Parallel Stream Speedup Simulator</h2>
+          <p style="color:var(--muted);font-size:0.86rem;">Models a server capping each single browser connection at 7.2 Mbps on a 100 Mbps ISP line.</p>
+        </div>
+        <div class="sim-controls">
+          <label for="streamsRange" style="font-size:0.86rem;font-weight:700;">Streams: <span id="streamsLabel" style="color:var(--emerald)">8×</span></label>
+          <input id="streamsRange" type="range" min="2" max="16" value="8" style="accent-color:var(--emerald)" />
+        </div>
+      </div>
+      <div class="bar-row">
+        <span>1 Stream (Standard Browser)</span>
+        <div class="track"><div class="fill single" id="bar1" style="width:12%"></div></div>
+        <strong id="val1">7.2 Mbps</strong>
+      </div>
+      <div class="bar-row">
+        <span id="multiLabel">8 Streams (ValyrianBoost)</span>
+        <div class="track"><div class="fill multi" id="barN" style="width:58%"></div></div>
+        <strong id="valN" style="color:var(--emerald)">57.6 Mbps</strong>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>1–16 Parallel Range Streams</h3>
+        <p>Automatically probes <code>Accept-Ranges</code> and splits large files into concurrent byte ranges to bypass per-connection server throttling.</p>
+      </div>
+      <div class="card">
+        <h3>RAM Write Buffering</h3>
+        <p>Buffers incoming chunks in RAM (256 KB to 16 MB) before flushing sequentially through a persistent file handle to eliminate disk stalls.</p>
+      </div>
+      <div class="card">
+        <h3>Hardened Localhost Engine</h3>
+        <p>Binds strictly to <code>127.0.0.1</code> with same-origin POST validation and zero wildcard CORS so external websites cannot trigger local downloads.</p>
+      </div>
+      <div class="card">
+        <h3>Zero External Installs</h3>
+        <p>Runs natively on Windows 10/11 using built-in PowerShell + .NET C#—just unzip and double-click <code>Start-ValyrianBoost.bat</code>.</p>
+      </div>
+    </section>
+
+    <section class="note-box">
+      <strong>Honest Speed Note:</strong> No software can exceed your ISP's real maximum bandwidth. ValyrianBoost speeds up downloads whenever a remote server throttles individual connections or drops packets on high-latency links—closing the gap between single-tab browser speeds and your real line rate.
+    </section>
+
+    <footer>
+      Built by <a href="https://github.com/valyriancipher" target="_blank" rel="noopener">valyriancipher</a> • MIT License •
+      <a href="https://www.buymeacoffee.com/valyriancipher" target="_blank" rel="noopener">Support on Buy Me a Coffee</a>
+    </footer>
+  </div>
+
+  <script>
+    const slider = document.getElementById('streamsRange');
+    const lbl = document.getElementById('streamsLabel');
+    const multiLbl = document.getElementById('multiLabel');
+    const bar1 = document.getElementById('bar1');
+    const barN = document.getElementById('barN');
+    const valN = document.getElementById('valN');
+    function updateSim() {
+      const n = Number(slider.value);
+      const single = 7.2;
+      const multi = Math.min(100, single * n);
+      lbl.textContent = n + '×';
+      multiLbl.textContent = n + ' Streams (ValyrianBoost)';
+      bar1.style.width = (single) + '%';
+      barN.style.width = (multi) + '%';
+      valN.textContent = multi.toFixed(1) + ' Mbps';
+    }
+    slider.addEventListener('input', updateSim);
+    updateSim();
+  </script>
+</body>
+</html>
